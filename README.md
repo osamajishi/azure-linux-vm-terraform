@@ -1,78 +1,61 @@
 # Deploying an Azure Virtual Network and Linux Virtual Machine with Terraform
 
-Comprehensive infrastructure provisioning details covering the architecture, configuration, and deployment of an Azure Virtual Network, Subnet, Public IP, Network Security Group, Storage Account, SSH Key, and Linux Virtual Machine using Terraform.
+## Objective
 
----
+Provision an Azure virtual network, subnet, public IP address, network security group, storage account, SSH key, and Linux virtual machine in East US using Terraform.
 
-## 1. Architecture & Provisioned Resources
+## Resources Created
 
-### Core Infrastructure Topology
+- Virtual network `myVnet`, `10.0.0.0/16`, East US
+- Subnet `mySubnet`, `10.0.1.0/24`
+- Public IP address `myPublicIP`, dynamic IPv4 allocation
+- Network security group `myNetworkSecurityGroup` with an inbound SSH rule on port 22
+- Storage account `diageb7ae55efd12d7a1`, Standard_LRS, for boot diagnostics
+- Linux virtual machine `myVM`, Standard_B2s, Ubuntu 22.04 LTS
+- Terraform files `main.tf`, `variables.tf`, `output.tf`, `providers.tf`, and `ssh.tf`, plus `template.json` at the repository root
 
-| Resource Type | Resource Name | Specification / Tier | Region / Location |
-| :--- | :--- | :--- | :--- |
-| **Virtual Network** | `myVnet` | `10.0.0.0/16` Address Space | East US |
-| **Subnet** | `mySubnet` | `10.0.1.0/24` Address Prefix | East US |
-| **Public IP** | `myPublicIP` | Dynamic IPv4 Allocation (`20.124.111.125`) | East US |
-| **Network Security Group** | `myNetworkSecurityGroup` | Inbound SSH Rule (Port 22, Priority 1001) | East US |
-| **Storage Account** | `diageb7ae55efd12d7a1` | Standard_LRS, Boot Diagnostics | East US |
-| **Linux Virtual Machine** | `myVM` | Standard_B2s, Ubuntu 22.04-lts-gen2 | East US |
+## Implementation
 
----
+### 1. Upload the Terraform configuration files
 
-### Provisioned Environment Validation
+Uploaded `main.tf`, `variables.tf`, `output.tf`, `providers.tf`, and `ssh.tf` to the workspace.
 
-![Resource Group Inventory](images/resources.png)
+![Upload Terraform files](images/01-upload-terraform-files.png)
 
-*Resource group overview confirming successful deployment of the virtual machine, virtual network, public IP, network security group, network interface, storage account, and SSH key.*
+### 2. Initialize Terraform
 
----
+Ran `terraform init -upgrade` to initialize the working directory and download the `azurerm`, `azapi`, `random`, and `tls` providers.
 
-## 2. Step-by-Step Implementation
+![Terraform init](images/02-terraform-init.png)
 
-### Step 1: Upload Configuration Files
+### 3. Generate the execution plan
 
-Uploaded all required Terraform configuration files (`main.tf`, `variables.tf`, `output.tf`, `providers.tf`, and `ssh.tf`) into the workspace environment.
+Ran Terraform plan to preview the resources to be created, including the SSH public key resources.
 
-![Upload Files](images/upload-files.png)
+![Terraform plan](images/03-terraform-plan.png)
 
-*Confirmation displaying the successful upload of the five Terraform configuration files.*
+### 4. Apply the configuration
 
----
+Applied the plan to provision the virtual network, subnet, public IP address, network security group, network interface, storage account, SSH key, and Linux virtual machine.
 
-### Step 2: Initialize Terraform
+![Terraform apply](images/04-terraform-apply.png)
 
-Initialized the working directory and downloaded the required provider plugins (`azurerm`, `azapi`, and `random`) using Terraform initialization.
+### 5. Review the deployed resources
 
-![Terraform Init](images/terraform-init.png)
+Reviewed the resource group to confirm the virtual machine, virtual network, public IP address, network security group, network interface, storage account, and SSH key were created in East US.
 
-*Initializing provider plugins and backend settings.*
+![Resource group resources](images/05-resource-group-resources.png)
 
----
+## Validation
 
-### Step 3: Generate Terraform Execution Plan
+Ran `terraform output public_ip_address`, which returned `20.124.111.125`, confirming the deployed virtual machine public IP address.
 
-Created an execution plan to preview the resource actions required to build the infrastructure in the designated Azure resource group.
+![Verify public IP output](images/06-verify-public-ip-output.png)
 
-![Terraform Plan](images/terraform-plan.png)
+## Key Learnings
 
-*Executing the planning stage to review resource creation actions.*
-
----
-
-### Step 4: Apply Terraform Configuration
-
-Executed the deployment plan to provision all declared cloud resources, generating the SSH key pair and deploying the Linux virtual machine.
-
-![Terraform Apply](images/terraform-apply.png)
-
-*Applying the configuration to provision the virtual machine and related infrastructure components.*
-
----
-
-### Step 5: Verify Infrastructure Deployment via Outputs
-
-Retrieved the provisioned virtual machine's public IP address using the Terraform output command.
-
-![Verify Deployment](images/verify-deployment.png)
-
-*Verifying the output of the deployed public IP address.*
+- Declaring Azure infrastructure with Terraform
+- Terraform init, plan, apply, and output workflow
+- Virtual network and subnet addressing in Terraform
+- Network security group rules for SSH access
+- Generating and using SSH keys for a Linux virtual machine
